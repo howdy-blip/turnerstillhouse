@@ -58,10 +58,12 @@ var EVENTS = [
 ];
 
 /* PROMOS: shown only between "start" and "end".
+   Optional hideOn: ["rosevears-whisky"] keeps a promo off those pages.
    Preview any time by adding ?preview=2026-12-10T09:00 to a page URL. */
 var PROMOS = [
   {
     id: "blackberry-gin",
+    hideOn: ["rosevears-whisky"],
     start: "2026-12-10T09:00:00+11:00",
     end:   "2027-01-31T23:59:59+11:00",
     html:
@@ -71,7 +73,7 @@ var PROMOS = [
       '<p class="lede">Ripe blackberries from Tamar Valley growers Hillwood Berries, steeped in our Founder\'s Release Gin. Rich and jammy, with a bright natural tartness.</p>' +
       '<div class="offer">' +
         '<div class="offer-head"><span>The Gift Box</span><strong>$150</strong></div>' +
-        '<p>The gin plus Hillwood blackberry jam, chocolate-coated blackberries, lemon myrtle soda, syrup and lemon for the perfect Bramble, a recipe booklet and more. Only 40 made.</p>' +
+        '<p>The gin plus Hillwood blackberry jam, chocolate-coated blackberries, lemon myrtle soda, syrup and lemon for the perfect Bramble, a recipe booklet and more.</p>' +
         '<a class="btn" href="https://turnerstillhouse.com/shop/uncategorised/christmas-limited-release-blackberry-gin-gift-box/" target="_blank" rel="noopener"><span>Shop the Gift Box</span>{ARROW}</a>' +
       '</div>' +
       '<a class="btn ghost" href="https://turnerstillhouse.com/shop/uncategorised/blackberry-gin-limited-release/" target="_blank" rel="noopener"><span>Just the Bottle - $75</span>{ARROW}</a>' +
@@ -136,7 +138,11 @@ var PROMOS = [
   }
 
   function renderPromos(el) {
-    var html = PROMOS.filter(function (p) { return now >= Date.parse(p.start) && now <= Date.parse(p.end); })
+    var path = location.pathname;
+    var html = PROMOS.filter(function (p) {
+        if (p.hideOn && p.hideOn.some(function (h) { return path.indexOf("/" + h) !== -1; })) return false;
+        return now >= Date.parse(p.start) && now <= Date.parse(p.end);
+      })
       .map(function (p) { return '<section class="box promo" id="promo-' + p.id + '">' + p.html.split("{ARROW}").join(ARROW) + '</section>'; })
       .join("");
     if (html) el.outerHTML = html; else el.remove();
