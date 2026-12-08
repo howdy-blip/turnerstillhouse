@@ -57,23 +57,32 @@ var EVENTS = [
   }
 ];
 
-/* TAMAR SESSIONS: monthly live music + food at Tamar Ridge.
-   Each date hides itself once that session finishes. Add new dates here. */
-var SESSIONS = {
-  where: "Tamar Ridge, Rosevears",
-  time:  "12pm - 4pm",
-  directions: "https://www.google.com/maps/place/Tamar+Ridge+%26+PIRIE+Cellar+Door/data=!4m2!3m1!1s0x0:0xec1bee997ac589f7?sa=X&ved=1t:2428&ictx=111",
-  dates: [
-    { start: "2026-12-05T12:00:00+11:00", end: "2026-12-05T16:00:00+11:00" },
-    { start: "2027-01-23T12:00:00+11:00", end: "2027-01-23T16:00:00+11:00" },
-    { start: "2027-02-27T12:00:00+11:00", end: "2027-02-27T16:00:00+11:00" },
-    { start: "2027-03-20T12:00:00+11:00", end: "2027-03-20T16:00:00+11:00" },
-    { start: "2027-04-24T12:00:00+10:00", end: "2027-04-24T16:00:00+10:00" }
-  ]
-};
-
-/* PROMOS: shown only between "start" and "end". */
+/* PROMOS: shown only between "start" and "end".
+   Preview any time by adding ?preview=2026-12-10T09:00 to a page URL. */
 var PROMOS = [
+  {
+    id: "blackberry-gin",
+    start: "2026-12-10T09:00:00+11:00",
+    end:   "2027-01-31T23:59:59+11:00",
+    html:
+      '<img class="promo-img" src="https://turnerstillhouse.com/wp-content/uploads/2026/12/gin-club-box-xmas.jpg" alt="Christmas Limited Release Blackberry Gin Gift Box" loading="lazy" onerror="this.remove()">' +
+      '<p class="kicker">Christmas Limited Release</p>' +
+      '<h2>Blackberry <span class="hl">Gin</span></h2>' +
+      '<p class="lede">Ripe blackberries from Tamar Valley growers Hillwood Berries, steeped in our Founder\'s Release Gin. Rich and jammy, with a bright natural tartness.</p>' +
+      '<div class="offer">' +
+        '<div class="offer-head"><span>The Gift Box</span><strong>$150</strong></div>' +
+        '<p>The gin plus Hillwood blackberry jam, chocolate-coated blackberries, lemon myrtle soda, syrup and lemon for the perfect Bramble, a recipe booklet and more. Only 40 made.</p>' +
+        '<a class="btn" href="https://turnerstillhouse.com/shop/uncategorised/christmas-limited-release-blackberry-gin-gift-box/" target="_blank" rel="noopener"><span>Shop the Gift Box</span>{ARROW}</a>' +
+      '</div>' +
+      '<a class="btn ghost" href="https://turnerstillhouse.com/shop/uncategorised/blackberry-gin-limited-release/" target="_blank" rel="noopener"><span>Just the Bottle - $75</span>{ARROW}</a>' +
+      '<div class="offer club">' +
+        '<div class="offer-head"><span>Or join the Gin Club</span><strong>$99.99</strong></div>' +
+        '<p>Four deliveries a year, with limited releases like this one in your hands before anyone else.</p>' +
+        '<a class="btn ghost" href="https://turnerstillhouse.com/cut-above-gin-club/" target="_blank" rel="noopener"><span>Join Cut Above Gin Club</span>{ARROW}</a>' +
+      '</div>' +
+      '<p class="fine">500ml, 30% alc/vol.</p>' +
+      '<p class="sign">Picked in the Tamar, poured for Christmas.</p>'
+  },
   {
     id: "black-friday",
     start: "2026-11-16T09:00:00+11:00",
@@ -102,6 +111,9 @@ var PROMOS = [
   var ARROW = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var now = Date.now();
+  /* Preview: add ?preview=2026-12-10T09:00 to the URL to see the page as it will look at that time */
+  var pv = (location.search.match(/[?&]preview=([^&]+)/) || [])[1];
+  if (pv) { var t = Date.parse(decodeURIComponent(pv) + (/[+Z]/.test(decodeURIComponent(pv).slice(10)) ? "" : "+11:00")); if (!isNaN(t)) now = t; }
 
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function part(d, opt) { return new Intl.DateTimeFormat("en-AU", Object.assign({ timeZone: TZ }, opt)).format(d); }
@@ -125,34 +137,11 @@ var PROMOS = [
 
   function renderPromos(el) {
     var html = PROMOS.filter(function (p) { return now >= Date.parse(p.start) && now <= Date.parse(p.end); })
-      .map(function (p) { return '<section class="box promo" id="promo-' + p.id + '">' + p.html.replace("{ARROW}", ARROW) + '</section>'; })
+      .map(function (p) { return '<section class="box promo" id="promo-' + p.id + '">' + p.html.split("{ARROW}").join(ARROW) + '</section>'; })
       .join("");
     if (html) el.outerHTML = html; else el.remove();
   }
 
-  function renderSessions(el) {
-    var left = SESSIONS.dates.filter(function (s) { return Date.parse(s.end) >= now; })
-                             .sort(function (a, b) { return Date.parse(a.start) - Date.parse(b.start); });
-    if (!left.length) { el.remove(); return; }
-    var next = new Date(left[0].start);
-    var chips = left.map(function (s, i) {
-      var d = new Date(s.start);
-      return '<li' + (i === 0 ? ' class="next"' : '') + '><span class="date"><b>' + part(d, { day: "numeric" }) +
-        '</b><i>' + part(d, { month: "short" }) + '</i></span></li>';
-    }).join("");
-    el.outerHTML = '<section class="box promo sessions" id="tamar-sessions">' +
-      '<p class="kicker">Tamar Ridge x Turner Stillhouse</p>' +
-      '<h2>Tamar <span class="hl">Sessions</span></h2>' +
-      '<p class="lede">Live music, a food truck and drinks from us and Tamar Ridge. One Saturday a month, ' +
-        esc(SESSIONS.time) + ' at ' + esc(SESSIONS.where) + '.</p>' +
-      '<p class="sess-next">Next up: <b>' + part(next, { weekday: "long", day: "numeric", month: "long" }) + '</b></p>' +
-      '<ul class="sess-dates" aria-label="Upcoming Tamar Sessions dates">' + chips + '</ul>' +
-      '<a class="btn ghost" href="' + esc(SESSIONS.directions) + '" target="_blank" rel="noopener"><span>Get Directions</span>' + ARROW + '</a>' +
-      '<p class="sign">Pull up a chair, the Tamar Valley is pouring.</p>' +
-      '</section>';
-  }
-
-  document.querySelectorAll('[data-hub="sessions"]').forEach(renderSessions);
   document.querySelectorAll('[data-hub="events"]').forEach(renderEvents);
   document.querySelectorAll('[data-hub="promos"]').forEach(renderPromos);
 

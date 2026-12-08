@@ -83,15 +83,18 @@ h1 { font-family: var(--head); font-weight: var(--head-weight, 400); font-size: 
 .fine { margin-top: 14px; font-size: 12px; line-height: 1.45; color: var(--muted); }
 .sign { margin-top: 12px; font-size: 14px; font-style: italic; color: var(--muted); }
 
+/* Product feature promo */
+.promo-img { display: block; width: calc(100% + 44px); max-width: none; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: -24px -22px 20px; border-radius: 13px 13px 0 0; }
+.offer { margin-top: 16px; padding: 16px; border-radius: 10px; background: var(--card); }
+.offer-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.offer-head span { font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+.offer-head strong { font-family: var(--head); font-weight: var(--head-weight, 400); font-size: 26px; line-height: 1; }
+.offer p { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.offer .btn { margin-top: 14px; }
+.promo > .btn.ghost { margin-top: 10px; }
+
 /* Stallholder tag on events */
 .ev-tag { display: block; font-style: normal; font-size: 10px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
-
-/* Tamar Sessions */
-.sess-next { margin-top: 14px; font-size: 14px; }
-.sess-next b { font-weight: 500; }
-.sess-dates { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.sess-dates .date { width: 56px; height: 56px; background: var(--card); color: var(--fg); border: 1px solid var(--line); }
-.sess-dates .next .date { background: var(--chip-bg); color: var(--chip-fg); border-color: transparent; }
 
 .social { display: flex; justify-content: center; gap: 14px; margin-top: 34px; }
 .social a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); transition: background .25s ease, color .25s ease; }
